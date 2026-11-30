@@ -1,0 +1,200 @@
+# Detección de fraude PaySim — Proyecto Final Curso IV (MLE)
+
+Clasificación supervisada de fraude financiero sobre el dataset PaySim, con pipeline temporal reproducible, API FastAPI, registro de experimentos en MLflow/DagsHub y stack completo de observabilidad (Prometheus + Grafana + Evidently AI).
+
+---
+
+## a. Problema de ML y diagrama de flujo del proyecto
+
+**Problema:** predecir si una transacción financiera es fraudulenta (`isFraud = 1`) a partir de su importe, tipo de operación y saldos de origen/destino. Es un problema **supervisado de clasificación binaria** con clases fuertemente desbalanceadas (prevalencia global de fraude: 0,129 %).
+
+**Partición temporal (sin fuga de información):**
+
+| Periodo | `step` | Uso |
+| --- | --- | --- |
+| Referencia / entrenamiento | 1 – 400 | AutoML, selección de umbral y referencia de drift |
+| └ Entrenamiento interno | 1 – 300 | Ajuste de hiperparámetros (Optuna) |
+| └ Validación interna | 301 – 400 | Selección del mejor modelo y del umbral |
+| Producción simulada | 401 – 743 | Evaluación final y monitoreo de drift |
+
+```mermaid
+flowchart LR
+    A[CSV PaySim 6.36M filas] --> B[Validación de esquema]
+    B --> C[Partición temporal step<=400 / >400]
+    C --> D[Feature engineering + imputación + OneHot]
+    D --> E[AutoML Optuna: LR / RF / HGB]
+    E --> F[MLflow DagsHub: métricas, artefactos y registro]
+    F --> G[app/best_model.pkl + metadata.json + reference_stats.json]
+    G --> H[FastAPI /predict y /predict/batch]
+    H --> I[Prometheus /metrics]
+    I --> J[Grafana: Dashboards > Metrics, refresh 5s]
+    C --> K[Evidently AI: Data Drift por periodo]
+    H --> L[Drift por petición -> prediction_drift_total]
+```
+
+---
+
+## b. Diccionario de features (contrato de `/predict`)
+
+`POST /predict` acepta un objeto JSON con los campos siguientes. Todos los importes y saldos deben ser `float >= 0`.
+
+| Campo | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| `type` | string enum | Sí | `CASH_IN`, `CASH_OUT`, `DEBIT`, `PAYMENT`, `TRANSFER` (también acepta alias con guion, p. ej. `CASH-OUT`) |
+| `amount` | float | Sí | Importe de la transacción en moneda local |
+| `nameOrig` | string | Sí | ID de la cuenta de origen (solo se usa para validar esquema; **no** es feature del modelo) |
+| `oldbalanceOrg` | float | Sí | Saldo de origen antes de la transacción |
+| `newbalanceOrig` | float | Sí | Saldo de origen después de la transacción |
+| `nameDest` | string | Sí | ID del destino; se deriva `isMerchantDest` si empieza por `M` |
+| `oldbalanceDest` | float | Sí | Saldo de destino antes de la transacción |
+| `newbalanceDest` | float | Sí | Saldo de destino después de la transacción |
+| `step` | int (1-744) | No | Hora de la simulación; por defecto `null` |
+| `isFlaggedFraud` | int (0/1) | No | Regla de negocio; por defecto `0`. Excluido del modelo |
+
+**Features derivadas calculadas por el pipeline** (`src/fraud_detection/features/build.py`):
+
+| Feature | Fórmula | Intuición |
+| --- | --- | --- |
+| `errorBalanceOrig` | `oldbalanceOrg - amount - newbalanceOrig` | Inconsistencia contable en el origen |
+| `errorBalanceDest` | `oldbalanceDest + amount - newbalanceDest` | Inconsistencia contable en el destino |
+| `ratioAmountOrig` | `amount / (oldbalanceOrg + 1e-5)` | Porcentaje del saldo que se intenta vaciar |
+| `isMerchantDest` | `nameDest.startswith("M")` | Destino comerciante vs. cliente |
+| `type_*` | One-Hot Encoding de `type` | Codificación categórica sin orden artificial |
+
+Se excluyen `nameOrig`, `nameDest` (IDs), `isFraud` (target) e `isFlaggedFraud` (fuga de reglas).
+
+**Ejemplo de consulta:**
+
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "step": 401,
+    "type": "TRANSFER",
+    "amount": 125822.44,
+    "nameOrig": "C675569506",
+    "oldbalanceOrg": 125822.44,
+    "newbalanceOrig": 0.0,
+    "nameDest": "C631063987",
+    "oldbalanceDest": 0.0,
+    "newbalanceDest": 0.0,
+    "isFlaggedFraud": 0
+  }'
+```
+
+Respuesta:
+
+```json
+{
+  "fraud_probability": 0.838786,
+  "prediction": 1,
+  "label": "FRAUDE",
+  "threshold": 0.6173116834545579,
+  "model_name": "random_forest",
+  "drift_detected": false,
+  "drift_reasons": []
+}
+```
+
+Otros endpoints: `GET /health`, `GET /model/info`, `POST /predict/batch`, `GET /metrics` y la documentación interactiva en `http://localhost:8000/docs`.
+
+---
+
+## c. Flujo End-to-End, Arquitectura y Best Model
+
+```mermaid
+flowchart TB
+    subgraph Local / CI
+        GIT[Git + GitHub Flow] --> GH[GitHub Actions: lint, tests, build, push, webhook]
+        CSV[Dataset PaySim fuera de Git] --> CLI[CLI fraud-detection]
+        CLI --> MLF[MLflow en DagsHub]
+    end
+    subgraph Artefacto
+        PKL[app/best_model.pkl] --> API[FastAPI]
+        META[app/metadata.json] --> API
+        REF[app/reference_stats.json] --> API
+    end
+    subgraph Despliegue
+        API --> PROM[Prometheus 9090]
+        PROM --> GRA[Grafana 3000]
+        API --> EVID[Evidently 8080]
+        API --> RENDER[OnRender / DockerHub]
+    end
+```
+
+**Best model seleccionado:** `RandomForestClassifier` con hiperparámetros elegidos por Optuna (12 trials) usando PR-AUC en validación temporal:
+
+| Parámetro | Valor |
+| --- | --- |
+| `n_estimators` | 200 |
+| `max_depth` | `None` |
+| `min_samples_leaf` | 7 |
+| `max_samples` | 0.6394 |
+| `class_weight` | `balanced_subsample` |
+| `threshold` | 0.6173 (maximiza F1 en steps 301-400) |
+
+**Justificación:** exploró 3 familias (regresión logística, Random Forest e HistGradientBoosting). La regresión logística alcanzó PR-AUC ≈ 0,63 en validación, mientras que los modelos de árboles alcanzaron ≈ 1,0. Se eligió Random Forest por su PR-AUC máximo, robustez ante interacciones no lineales entre saldos y por no requerir escalado obligatorio; el umbral se calibró en el periodo 301-400 y **nunca** con el periodo de producción.
+
+**Resultados (periodo 401-743, 575.590 filas):**
+
+| Métrica | Valor |
+| --- | --- |
+| PR-AUC | 0,999997 |
+| ROC-AUC | 0,99999998 |
+| Precision | 1,0000 |
+| Recall | 0,8753 |
+| F1 | 0,9335 |
+| Falsos positivos | 0 |
+| Falsos negativos | 466 |
+
+El pipeline completo (feature builder → preprocessor → classifier) se serializa en `app/best_model.pkl`, de modo que la API aplica exactamente la misma transformación que en entrenamiento.
+
+---
+
+## d. Stack Tecnológico y Estrategia MLOps/DevOps
+
+| Necesidad | Herramienta | Evidencia en el repo |
+| --- | --- | --- |
+| Control de versiones | Git / GitHub (GitHub Flow con PR a `main`) | `origin`, `.github/workflows/ci.yml` |
+| Gestión del artefacto | `app/best_model.pkl`, `app/metadata.json`, `app/reference_stats.json` | `app/` |
+| Entrenamiento y experimentos | scikit-learn, Optuna, MLflow | `src/fraud_detection/modeling/train.py` |
+| IaC y despliegue | `docker-compose.yml`, `render.yaml` (OnRender) | raíz del repo |
+| Librerías y servicios | FastAPI, Uvicorn, Pydantic, Docker, DockerHub, OnRender | `Dockerfile`, `Dockerfile.evidently` |
+| CI/CD | GitHub Actions (lint, tests, build, push DockerHub, webhook OnRender) | `.github/workflows/ci.yml` |
+| Métricas de modelo | PR-AUC, ROC-AUC, precision, recall, F1, matriz de confusión por ventana de 24 steps | `reports/production_metrics.json`, `reports/data_drift_report.json` |
+| Métricas de aplicación | `prediction_requests_total`, `prediction_drift_total`, `prediction_fraud_total`, `prediction_latency_seconds`, `process_cpu_seconds_total` | `/metrics` |
+| Visualización | Prometheus, Grafana, Evidently AI | `monitoring/` y `reports/evidently/` |
+
+**Evidencia de experimentación (MLflow):** [Experimentos en DagsHub](https://dagshub.com/0DaikiHajime0/Proyecto-3.mlflow/#/experiments/0) · [Run del mejor modelo](https://dagshub.com/0DaikiHajime0/Proyecto-3.mlflow/#/experiments/0/runs/9a605f13655c499d86fd1f9410167855). En el run se registran hiperparámetros, métricas de validación, `best_model.pkl`, metadatos, predicciones de validación, la tabla de trials de Optuna y el modelo en el registro (`paysim-fraud-detector`, versión 1).
+
+**Evidencias visuales y cómo reproducirlas:**
+
+1. **Grafana** — `Dashboards > Metrics`, panel *Metrics*, refresh `5s`, gauges de `prediction_drift_total`, `prediction_requests_total` y `process_cpu_seconds_total` con `instance="host.docker.internal:8000", job="fastapi"`. Config provisionada en `monitoring/grafana/`. Acceso: `http://localhost:3000` (`admin` / `admin`).
+2. **Prometheus** — consultas `prediction_requests_total{instance="host.docker.internal:8000",job="fastapi"}` y `prediction_drift_total{instance="host.docker.internal:8000",job="fastapi"}` en `http://localhost:9090`. Config: `monitoring/prometheus/prometheus.yml` (scrape cada 5 s).
+3. **Evidently AI** — `http://localhost:8080` muestra *Report: Data drifts* con selector de proyecto (`paysim-fraud`) y periodos (`401-500`, `501-600`, `601-743`). HTMLs generados en `reports/evidently/`, con histogramas Reference vs. Current, test de Wasserstein y scores por feature. El reporte agregado está en `reports/evidently_data_drift.html`.
+
+**Puesta en marcha:**
+
+```bash
+python -m venv .venv
+.\.venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
+python -m pip install -r requirements.txt
+# Copiar .env.example a .env y completar PAYSIM_DATA_PATH y credenciales DagsHub
+make validate && make prepare && make train && make evaluate && make monitor
+make api                          # API local en http://localhost:8000
+python monitoring/send_traffic.py # Genera tráfico para ver los gauges en Grafana
+make stack                        # Docker Compose: API + Prometheus + Grafana + Evidently
+```
+
+**Versionado:** release/tag `1.0.0` (`git tag -a v1.0.0 -m "Release 1.0.0" && git push origin v1.0.0`). El repositorio es nuevo, por lo que no aplica la versión `3.0.0` indicada para repos reutilizados.
+
+---
+
+## e. Conclusiones
+
+- El modelo Random Forest con umbral calibrado detecta fraude con PR-AUC ≈ 1,0 incluso en un periodo posterior nunca visto; en producción simulada no generó falsos positivos y recuperó el 87,5 % de los fraudes.
+- La partición temporal es crítica: el `step` se comporta como un reloj y permite validar sin fuga; el periodo 401-743 se usó solo para evaluación y monitoreo.
+- El PSI entre referencia y producción fue bajo en todas las features (< 0,013), pero la prevalencia de fraude pasó de 0,064 % a 0,625 % (~10x) y las ventanas 713-743 llegaron a 6,3 %. Por ello el monitoreo combina drift no supervisado, rendimiento por ventana y contadores en tiempo real: una distribución estable de features no implica riesgo estable.
+- La detección de drift por petición (z-score sobre `reference_stats.json`) alimenta `prediction_drift_total`, complementando los reportes Evidently de periodo completo.
+- El despliegue quedó automatizado: GitHub Actions valida, prueba y construye; Docker Compose reproduce localmente el mismo stack que OnRender; Grafana y Prometheus permiten operar el servicio con refresh de 5 segundos.
+- Limitación: el dataset es una simulación y los saldos posteriores pueden no estar disponibles en scoring en tiempo real; en un sistema real habría que usar features de ventana por cuenta y reentrenar periódicamente con etiquetas frescas.

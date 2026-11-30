@@ -1,0 +1,22 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<title>Reporte de drift</title><style>body{font:16px sans-serif;max-width:1000px;margin:2rem auto}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:.5rem;text-align:left}
+</style><h1>Monitoreo de drift</h1><p>Filas referencia: 100000; filas actuales: 100000;
+umbral PSI numérico/categórico: 0.2 / 0.2</p>
+<p>Features con drift: Ninguna</p>
+<table><thead><tr><th>Feature</th><th>PSI</th><th>p-value (categóricas)</th><th>Drift</th></tr></thead>
+<tbody><tr><td>amount</td><td>0.0036638649854186583</td><td>—</td><td>No</td></tr>
+<tr><td>oldbalanceOrg</td><td>0.003357138020288411</td><td>—</td><td>No</td></tr>
+<tr><td>newbalanceOrig</td><td>0.0015945142983076407</td><td>—</td><td>No</td></tr>
+<tr><td>oldbalanceDest</td><td>0.0031019942871028613</td><td>—</td><td>No</td></tr>
+<tr><td>newbalanceDest</td><td>0.004251282528300645</td><td>—</td><td>No</td></tr>
+<tr><td>errorBalanceOrig</td><td>0.004610137138711233</td><td>—</td><td>No</td></tr>
+<tr><td>errorBalanceDest</td><td>0.012962212810252643</td><td>—</td><td>No</td></tr>
+<tr><td>ratioAmountOrig</td><td>0.00674795429820144</td><td>—</td><td>No</td></tr>
+<tr><td>isMerchantDest</td><td>0.0</td><td>—</td><td>No</td></tr>
+<tr><td>type</td><td>0.0033646153358736124</td><td>2.5946728775999955e-35</td><td>No</td></tr></tbody></table><h2>Etiquetas</h2><pre>{
+  &quot;reference_prevalence&quot;: 0.00064,
+  &quot;current_prevalence&quot;: 0.00625,
+  &quot;available&quot;: true
+}</pre>
+<h2>Rendimiento por ventana (requiere etiquetas)</h2><table><thead><tr><th>Steps</th><th>Filas</th><th>Prevalencia fraude</th><th>PR-AUC</th><th>Precisión</th><th>Recall</th></tr></thead><tbody><tr><td>401–424</td><td>209359</td><td>0.001471</td><td>1.0</td><td>1.0</td><td>0.8863636363636364</td></tr><tr><td>425–448</td><td>17118</td><td>0.014605</td><td>1.0</td><td>1.0</td><td>0.892</td></tr><tr><td>449–472</td><td>16601</td><td>0.014939</td><td>1.0</td><td>1.0</td><td>0.8991935483870968</td></tr><tr><td>473–496</td><td>25549</td><td>0.009081</td><td>0.9999999999999999</td><td>1.0</td><td>0.8836206896551724</td></tr><tr><td>497–520</td><td>26350</td><td>0.010095</td><td>1.0</td><td>1.0</td><td>0.8984962406015038</td></tr><tr><td>521–544</td><td>59283</td><td>0.004116</td><td>0.9999999999999999</td><td>1.0</td><td>0.860655737704918</td></tr><tr><td>545–568</td><td>45497</td><td>0.005759</td><td>0.9999999999999999</td><td>1.0</td><td>0.8549618320610687</td></tr><tr><td>569–592</td><td>45713</td><td>0.005644</td><td>0.9999850348687558</td><td>1.0</td><td>0.8798449612403101</td></tr><tr><td>593–616</td><td>33795</td><td>0.007575</td><td>1.0</td><td>1.0</td><td>0.875</td></tr><tr><td>617–640</td><td>11729</td><td>0.022849</td><td>0.9999999999999998</td><td>1.0</td><td>0.8544776119402985</td></tr><tr><td>641–664</td><td>14324</td><td>0.018710</td><td>1.0</td><td>1.0</td><td>0.835820895522388</td></tr><tr><td>665–688</td><td>36519</td><td>0.006408</td><td>0.9999999999999999</td><td>1.0</td><td>0.8888888888888888</td></tr><tr><td>689–712</td><td>29199</td><td>0.009521</td><td>0.9999999999999999</td><td>1.0</td><td>0.8705035971223022</td></tr><tr><td>713–736</td><td>4474</td><td>0.063478</td><td>1.0</td><td>1.0</td><td>0.8838028169014085</td></tr><tr><td>737–743</td><td>80</td><td>1.000000</td><td>0.9999999999999999</td><td>1.0</td><td>0.85</td></tr></tbody></table><p>Cambios de prevalencia o rendimiento son señales para investigar; no demuestran por sí solos concept drift ni causalidad.</p><p>PSI es una señal descriptiva; no confirma por sí sola deterioro del modelo.</p></html>

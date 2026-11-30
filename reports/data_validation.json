@@ -1,0 +1,30 @@
+{
+  "rows": 6362620,
+  "columns": 11,
+  "column_names": [
+    "step",
+    "type",
+    "amount",
+    "nameOrig",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "nameDest",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "isFraud",
+    "isFlaggedFraud"
+  ],
+  "missing_cells": 0,
+  "step_min": 1.0,
+  "step_max": 743.0,
+  "unique_steps": 743,
+  "target_counts": {
+    "0": 6354407,
+    "1": 8213
+  },
+  "fraud_prevalence": 0.001290820448180152,
+  "data_path": "PS_20174392719_1491204439457_log.csv",
+  "development_step": 400,
+  "development_rows": 5787030,
+  "production_rows": 575590
+}

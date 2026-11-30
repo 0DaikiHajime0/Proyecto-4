@@ -1,0 +1,40 @@
+paths:
+  data: data/raw/PS_20174392719_1491204439457_log.csv
+  interim: data/interim
+  processed: data/processed
+  reference: data/reference
+  models: app
+  reports: reports
+
+api:
+  host: 0.0.0.0
+  port: 8000
+  metrics_path: /metrics
+
+columns:
+  target: isFraud
+  time: step
+  categorical:
+    - type
+
+split:
+  development_step: 400
+  validation_step: 300
+
+training:
+  random_state: 42
+  threshold_objective: f1
+  threshold: null
+  logistic_max_iter: 500
+  forest_estimators: 250
+  forest_max_samples: 0.25
+  max_rows: null
+  tuning_max_rows: 250000
+  comparison_max_rows: 250000
+
+monitoring:
+  numeric_drift_threshold: 0.2
+  categorical_drift_threshold: 0.2
+  max_rows: 100000
+  window_steps: 24
+  evidently_rows: 10000

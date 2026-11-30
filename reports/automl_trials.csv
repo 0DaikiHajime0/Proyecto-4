@@ -1,0 +1,13 @@
+number,value,params_hgb_l2_regularization,params_hgb_learning_rate,params_hgb_max_iter,params_hgb_max_leaf_nodes,params_logistic_C,params_logistic_class_weight,params_model_name,params_rf_class_weight,params_rf_max_depth,params_rf_max_samples,params_rf_min_samples_leaf,params_rf_n_estimators,state
+0,0.628408548338563,,,,,0.0745934328572655,balanced,logistic_regression,,,,,,COMPLETE
+1,1.0000000000000002,,,,,,,random_forest,balanced_subsample,,0.639439917787825,7.0,200.0,COMPLETE
+2,1.0,0.004712973756110786,0.04488170057528786,175.0,63.0,,,hist_gradient_boosting,,,,,,COMPLETE
+3,1.0,2.498713568466947e-05,0.05221818641025601,75.0,63.0,,,hist_gradient_boosting,,,,,,COMPLETE
+4,1.0,,,,,,,random_forest,balanced_subsample,,0.4175375730453539,9.0,200.0,COMPLETE
+5,1.0,0.004369946783595583,0.16839076979463405,75.0,31.0,,,hist_gradient_boosting,,,,,,COMPLETE
+6,1.0,4.163394022669376e-06,0.17831285136673095,175.0,63.0,,,hist_gradient_boosting,,,,,,COMPLETE
+7,1.0,0.006293215187893869,0.05019819413879483,125.0,15.0,,,hist_gradient_boosting,,,,,,COMPLETE
+8,1.0000000000000002,,,,,,,random_forest,balanced,,0.650953942422543,8.0,250.0,COMPLETE
+9,1.0,0.12800980864220765,0.05620190412589549,150.0,63.0,,,hist_gradient_boosting,,,,,,COMPLETE
+10,1.0,,,,,,,random_forest,balanced_subsample,16.0,0.7860365776793375,3.0,100.0,COMPLETE
+11,1.0,,,,,,,random_forest,balanced,,0.6551435499429501,8.0,250.0,COMPLETE

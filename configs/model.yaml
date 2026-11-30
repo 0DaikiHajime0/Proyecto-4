@@ -1,0 +1,22 @@
+# Configuración de referencia; ajustar solo usando el periodo de desarrollo.
+logistic_regression:
+  C: 1.0
+  class_weight: balanced
+  solver: lbfgs
+
+random_forest:
+  n_estimators: 250
+  max_depth: 16
+  min_samples_leaf: 5
+  class_weight: balanced_subsample
+
+optuna:
+  trials: 20
+  min_log10_C: -3
+  max_log10_C: 2
+
+automl:
+  trials: 12
+  max_train_rows: 200000
+  max_validation_rows: 75000
+  final_fit_max_rows: 250000

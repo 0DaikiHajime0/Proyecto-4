@@ -1,0 +1,16 @@
+{
+  "data_path": "PS_20174392719_1491204439457_log.csv",
+  "development_step": 400,
+  "reference_rows": 5787030,
+  "reference_step_range": [
+    1,
+    400
+  ],
+  "production_rows": 575590,
+  "production_step_range": [
+    401,
+    743
+  ],
+  "reference_file": "data\\interim\\reference.csv",
+  "production_file": "data\\interim\\production.csv"
+}

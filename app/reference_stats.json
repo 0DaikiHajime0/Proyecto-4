@@ -1,0 +1,50 @@
+{
+  "rows": 5787030,
+  "numeric": {
+    "amount": {
+      "mean": 181350.21195316603,
+      "std": 619137.6284202951
+    },
+    "oldbalanceOrg": {
+      "mean": 844711.3905704182,
+      "std": 2931695.3971957206
+    },
+    "newbalanceOrig": {
+      "mean": 866678.7054267835,
+      "std": 2968482.6813669265
+    },
+    "oldbalanceDest": {
+      "mean": 1092353.0661469596,
+      "std": 3324612.8143318975
+    },
+    "newbalanceDest": {
+      "mean": 1220161.1118847565,
+      "std": 3624477.3457192155
+    },
+    "errorBalanceOrig": {
+      "mean": -203317.5268095324,
+      "std": 625181.7601333706
+    },
+    "errorBalanceDest": {
+      "mean": 53542.16621536954,
+      "std": 456540.49182568706
+    },
+    "ratioAmountOrig": {
+      "mean": 7199148058.432323,
+      "std": 52640093096.419266
+    },
+    "isMerchantDest": {
+      "mean": 0.3367895103360446,
+      "std": 0.47261224705211774
+    }
+  },
+  "categorical": {
+    "type": [
+      "CASH_IN",
+      "CASH_OUT",
+      "DEBIT",
+      "PAYMENT",
+      "TRANSFER"
+    ]
+  }
+}

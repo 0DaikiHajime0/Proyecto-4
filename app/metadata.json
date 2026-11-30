@@ -1,0 +1,95 @@
+{
+  "model_name": "random_forest",
+  "model_path": "best_model.pkl",
+  "threshold": 0.6173116834545579,
+  "threshold_objective": "f1",
+  "development_step": 400,
+  "validation_step": 300,
+  "train_rows": 250000,
+  "validation_rows": 1713380,
+  "reference_rows": 5787030,
+  "feature_columns": [
+    "step",
+    "amount",
+    "balances",
+    "balance_errors",
+    "ratio",
+    "type",
+    "merchant_destination"
+  ],
+  "excluded_columns": [
+    "isFraud",
+    "nameOrig",
+    "nameDest",
+    "isFlaggedFraud"
+  ],
+  "source_data": "PS_20174392719_1491204439457_log.csv",
+  "dataset_dvc_hash": "e92a5f7447f43712f1dca473d0b0fa85",
+  "synthetic_demo": false,
+  "environment": {
+    "python": "3.11.9",
+    "scikit_learn": "1.5.2"
+  },
+  "trained_at_utc": "2026-11-30T14:01:02.734755+00:00",
+  "validation_metrics": {
+    "rows": 1713380,
+    "fraud_prevalence": 0.0006279984591859366,
+    "threshold": 0.6173116834545579,
+    "pr_auc": 0.9998574713971249,
+    "roc_auc": 0.9999999131585952,
+    "precision": 0.9981429897864438,
+    "recall": 0.9990706319702602,
+    "f1": 0.9986065954482118,
+    "confusion_matrix": {
+      "true_negative": 1712302,
+      "false_positive": 2,
+      "false_negative": 1,
+      "true_positive": 1075
+    }
+  },
+  "validation_metrics_at_0_5": {
+    "rows": 1713380,
+    "fraud_prevalence": 0.0006279984591859366,
+    "threshold": 0.5,
+    "pr_auc": 0.9998574713971249,
+    "roc_auc": 0.9999999131585952,
+    "precision": 0.9981429897864438,
+    "recall": 0.9990706319702602,
+    "f1": 0.9986065954482118,
+    "confusion_matrix": {
+      "true_negative": 1712302,
+      "false_positive": 2,
+      "false_negative": 1,
+      "true_positive": 1075
+    }
+  },
+  "selected_hyperparameters": {
+    "n_estimators": 200,
+    "max_depth": null,
+    "min_samples_leaf": 7,
+    "max_samples": 0.639439917787825,
+    "class_weight": "balanced_subsample"
+  },
+  "automl": {
+    "selected_by": "temporal_validation_pr_auc",
+    "best_validation_pr_auc": 1.0000000000000002,
+    "best_trial_number": 1,
+    "trials": 12,
+    "optuna_version": "3.6.1",
+    "search_space": [
+      "logistic_regression",
+      "random_forest",
+      "hist_gradient_boosting"
+    ],
+    "best_params": {
+      "n_estimators": 200,
+      "max_depth": null,
+      "min_samples_leaf": 7,
+      "max_samples": 0.639439917787825,
+      "class_weight": "balanced_subsample"
+    },
+    "max_train_rows_per_trial": 200000,
+    "max_validation_rows_per_trial": 75000
+  },
+  "mlflow_run_id": "9a605f13655c499d86fd1f9410167855"
+}
