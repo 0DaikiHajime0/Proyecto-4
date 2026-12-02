@@ -10,6 +10,9 @@ Esta carpeta contiene la configuración y los scripts para demostrar el monitore
 | Prometheus | http://localhost:9090 | — |
 | Grafana | http://localhost:3000 | `admin` / `admin` |
 | Evidently AI | http://localhost:8080 | — |
+| MLflow/DagsHub | https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow | token de DagsHub |
+
+Prometheus recolecta métricas de la API (`job="fastapi"`), del servidor Evidently (`job="evidently"`, endpoint `/metrics`) y de sí mismo.
 
 ## Flujo de evidencias
 
@@ -26,12 +29,14 @@ Esta carpeta contiene la configuración y los scripts para demostrar el monitore
    - `process_cpu_seconds_total{instance="host.docker.internal:8000",job="fastapi"}`
 5. En Evidently abrir `http://localhost:8080` y alternar proyecto (`paysim-fraud`) y periodos (`401-500`, `501-600`, `601-743`).
 
-## Evidencias visuales esperadas
+## Evidencias visuales
 
-- `grafana-metrics.png`: gauges y serie temporal con refresh 5 s.
-- `prometheus-query.png`: resultado de las consultas anteriores.
-- `evidently-data-drift.png`: reporte *Report: Data drifts* con histogramas Reference/Current, test de Wasserstein y drift score.
-- `mlflow-run.png`: run del modelo con métricas y artefactos.
+Las capturas están en `monitoring/evidence/` y se generaron contra el stack local:
+
+- `grafana-metrics.png`: gauges `prediction_requests_total=61`, `prediction_drift_total=11` y `process_cpu_seconds_total=10.7 s`, con refresh 5 s.
+- `prometheus-query.png`: series temporales de `prediction_requests_total` y `prediction_drift_total` para `instance="host.docker.internal:8000", job="fastapi"`.
+- `evidently-data-drift.png`: reporte *Report: Data drifts* con selector de proyecto/periodo, histogramas Reference/Current, test de Wasserstein y drift score.
+- `mlflow-run.png`: run `random_forest` con métricas, parámetros y modelo registrado (`paysim-fraud-detector`, versión 1).
 
 Los reportes HTML de Evidently ya están generados en `reports/evidently/`; el servicio web solo los sirve. Para regenerarlos:
 

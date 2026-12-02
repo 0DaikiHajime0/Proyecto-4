@@ -1,6 +1,6 @@
 # Notas de versión
 
-## 1.0.0 — PaySim temporal AutoML + FastAPI + Observabilidad (2026-11-30)
+## 1.0.0 — PaySim temporal AutoML + FastAPI + Observabilidad (2026-12-02)
 
 ### Incluido
 
@@ -25,5 +25,11 @@
 
 ### Publicación remota
 
-- Run del mejor modelo en [MLflow/DagsHub](https://dagshub.com/0DaikiHajime0/Proyecto-3.mlflow/#/experiments/0/runs/9a605f13655c499d86fd1f9410167855) con parámetros, métricas, artefactos y modelo registrado (`paysim-fraud-detector`, versión 1).
+- Run del mejor modelo en [MLflow/DagsHub Proyecto 4](https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow/#/experiments/0/runs/fb5c9ac73f0341e4a5fa7d43d9708072) con parámetros, métricas, artefactos y modelo registrado (`paysim-fraud-detector`, versión 1).
+- Imagen de la API publicada en [DockerHub](https://hub.docker.com/r/daikihajime/paysim-fraud-api): `daikihajime/paysim-fraud-api:1.0.0` y `:latest`.
+- Imagen del servidor Evidently publicada: `daikihajime/paysim-evidently:1.0.0`.
+- Evidencias visuales en `monitoring/evidence/`: Grafana, Prometheus, Evidently y MLflow.
+- Dataset PaySim disponible localmente en `data/raw/` (excluido de Git) y `.env` apuntando al Proyecto 4.
+- Blueprint `render.yaml` actualizado para desplegar la imagen preconstruida en OnRender.
+- `Dockerfile` y servidor Evidently adaptados para `$PORT` y endpoint `/metrics` de Prometheus.
 - Los resultados son evaluación temporal offline sobre una simulación; no representan tráfico financiero online real.

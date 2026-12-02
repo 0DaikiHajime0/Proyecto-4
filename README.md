@@ -155,23 +155,37 @@ El pipeline completo (feature builder → preprocessor → classifier) se serial
 
 | Necesidad | Herramienta | Evidencia en el repo |
 | --- | --- | --- |
-| Control de versiones | Git / GitHub (GitHub Flow con PR a `main`) | `origin`, `.github/workflows/ci.yml` |
-| Gestión del artefacto | `app/best_model.pkl`, `app/metadata.json`, `app/reference_stats.json` | `app/` |
+| Control de versiones | Git / GitHub (rama `main`, tag `v1.0.0` y release) | `origin`, `.github/workflows/ci.yml` |
+| Gestión del artefacto | `app/best_model.pkl`, `app/metadata.json`, `app/reference_stats.json` e imagen DockerHub | `app/` y `docker.io/daikihajime/paysim-fraud-api:1.0.0` |
 | Entrenamiento y experimentos | scikit-learn, Optuna, MLflow | `src/fraud_detection/modeling/train.py` |
-| IaC y despliegue | `docker-compose.yml`, `render.yaml` (OnRender) | raíz del repo |
+| IaC y despliegue | `docker-compose.yml`, `render.yaml` (OnRender, imagen preconstruida) | raíz del repo |
 | Librerías y servicios | FastAPI, Uvicorn, Pydantic, Docker, DockerHub, OnRender | `Dockerfile`, `Dockerfile.evidently` |
 | CI/CD | GitHub Actions (lint, tests, build, push DockerHub, webhook OnRender) | `.github/workflows/ci.yml` |
 | Métricas de modelo | PR-AUC, ROC-AUC, precision, recall, F1, matriz de confusión por ventana de 24 steps | `reports/production_metrics.json`, `reports/data_drift_report.json` |
 | Métricas de aplicación | `prediction_requests_total`, `prediction_drift_total`, `prediction_fraud_total`, `prediction_latency_seconds`, `process_cpu_seconds_total` | `/metrics` |
 | Visualización | Prometheus, Grafana, Evidently AI | `monitoring/` y `reports/evidently/` |
 
-**Evidencia de experimentación (MLflow):** [Experimentos en DagsHub](https://dagshub.com/0DaikiHajime0/Proyecto-3.mlflow/#/experiments/0) · [Run del mejor modelo](https://dagshub.com/0DaikiHajime0/Proyecto-3.mlflow/#/experiments/0/runs/9a605f13655c499d86fd1f9410167855). En el run se registran hiperparámetros, métricas de validación, `best_model.pkl`, metadatos, predicciones de validación, la tabla de trials de Optuna y el modelo en el registro (`paysim-fraud-detector`, versión 1).
+**Imagen publicada en DockerHub:** [`daikihajime/paysim-fraud-api:1.0.0`](https://hub.docker.com/r/daikihajime/paysim-fraud-api)
+
+```bash
+docker pull daikihajime/paysim-fraud-api:1.0.0
+docker run --rm -p 8000:8000 daikihajime/paysim-fraud-api:1.0.0
+```
+
+**Evidencia de experimentación (MLflow):** [Experimentos en DagsHub / Proyecto 4](https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow/#/experiments/0) · [Run del mejor modelo](https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow/#/experiments/0/runs/fb5c9ac73f0341e4a5fa7d43d9708072). En el run se registran hiperparámetros, métricas de validación y producción, `best_model.pkl`, metadatos, predicciones, la tabla de trials de Optuna y el modelo en el registro (`paysim-fraud-detector`, versión 1). El run puede republicarse sin reentrenar con `python scripts/publish_mlflow_run.py`.
 
 **Evidencias visuales y cómo reproducirlas:**
 
-1. **Grafana** — `Dashboards > Metrics`, panel *Metrics*, refresh `5s`, gauges de `prediction_drift_total`, `prediction_requests_total` y `process_cpu_seconds_total` con `instance="host.docker.internal:8000", job="fastapi"`. Config provisionada en `monitoring/grafana/`. Acceso: `http://localhost:3000` (`admin` / `admin`).
-2. **Prometheus** — consultas `prediction_requests_total{instance="host.docker.internal:8000",job="fastapi"}` y `prediction_drift_total{instance="host.docker.internal:8000",job="fastapi"}` en `http://localhost:9090`. Config: `monitoring/prometheus/prometheus.yml` (scrape cada 5 s).
-3. **Evidently AI** — `http://localhost:8080` muestra *Report: Data drifts* con selector de proyecto (`paysim-fraud`) y periodos (`401-500`, `501-600`, `601-743`). HTMLs generados en `reports/evidently/`, con histogramas Reference vs. Current, test de Wasserstein y scores por feature. El reporte agregado está en `reports/evidently_data_drift.html`.
+1. **Grafana** — `Dashboards > Metrics`, panel *Metrics*, refresh `5s`, gauges de `prediction_drift_total`, `prediction_requests_total` y `process_cpu_seconds_total` con `instance="host.docker.internal:8000", job="fastapi"`. Config provisionada en `monitoring/grafana/`. Acceso: `http://localhost:3000` (`admin` / `admin`). Evidencia: `monitoring/evidence/grafana-metrics.png`.
+2. **Prometheus** — consultas `prediction_requests_total{instance="host.docker.internal:8000",job="fastapi"}` y `prediction_drift_total{instance="host.docker.internal:8000",job="fastapi"}` en `http://localhost:9090`. Config: `monitoring/prometheus/prometheus.yml` (scrape cada 5 s). Evidencia: `monitoring/evidence/prometheus-query.png`.
+3. **Evidently AI** — `http://localhost:8080` muestra *Report: Data drifts* con selector de proyecto (`paysim-fraud`) y periodos (`401-500`, `501-600`, `601-743`). HTMLs generados en `reports/evidently/`, con histogramas Reference vs. Current, test de Wasserstein y scores por feature. El reporte agregado está en `reports/evidently_data_drift.html`. Evidencia: `monitoring/evidence/evidently-data-drift.png`.
+4. **MLflow/DagsHub** — run productivo con métricas, artefactos y modelo registrado. Evidencia: `monitoring/evidence/mlflow-run.png`.
+
+**Despliegue en OnRender:** el blueprint `render.yaml` usa la imagen pública de DockerHub y expone `GET /health`. Para crear el servicio, abre el botón de despliegue:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/0DaikiHajime0/Proyecto-4)
+
+También puede desplegarse desde el dashboard de OnRender creando un *Web Service* con la imagen `docker.io/daikihajime/paysim-fraud-api:1.0.0` y puerto autodetectado (`$PORT`).
 
 **Puesta en marcha:**
 
@@ -183,10 +197,12 @@ python -m pip install -r requirements.txt
 make validate && make prepare && make train && make evaluate && make monitor
 make api                          # API local en http://localhost:8000
 python monitoring/send_traffic.py # Genera tráfico para ver los gauges en Grafana
-make stack                        # Docker Compose: API + Prometheus + Grafana + Evidently
+docker compose up --build -d      # Stack completo: API + Prometheus + Grafana + Evidently
 ```
 
-**Versionado:** release/tag `1.0.0` (`git tag -a v1.0.0 -m "Release 1.0.0" && git push origin v1.0.0`). El repositorio es nuevo, por lo que no aplica la versión `3.0.0` indicada para repos reutilizados.
+> En Windows sin `make`, ejecutar los comandos equivalentes de la CLI: `python -m fraud_detection.cli validate-data`, `prepare-data`, `train --automl`, `evaluate`, `monitor --evidently`.
+
+**Versionado:** release/tag `v1.0.0`. El repositorio es nuevo, por lo que no aplica la versión `3.0.0` indicada para repos reutilizados.
 
 ---
 

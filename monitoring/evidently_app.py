@@ -6,12 +6,17 @@ import json
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports" / "evidently"
 
 app = FastAPI(title="Evidently AI Reports", version="1.0.0")
+
+REPORT_VIEWS = Counter(
+    "evidently_report_views_total", "Número total de reportes de drift servidos"
+)
 
 PAGE = """<!doctype html>
 <html lang="es"><meta charset="utf-8">
@@ -61,4 +66,10 @@ def get_report(name: str) -> FileResponse:
     path = (REPORTS / name).resolve()
     if path.parent != REPORTS.resolve() or path.suffix != ".html" or not path.exists():
         raise HTTPException(status_code=404, detail="Reporte no encontrado")
+    REPORT_VIEWS.inc()
     return FileResponse(path)
+
+
+@app.get("/metrics")
+def metrics() -> Response:
+    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
