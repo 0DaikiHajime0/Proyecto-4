@@ -1,8 +1,9 @@
 services:
   - type: web
     name: paysim-fraud-api
-    runtime: docker
-    dockerfilePath: ./Dockerfile
+    runtime: image
+    image:
+      url: docker.io/daikihajime/paysim-fraud-api:1.0.0
     plan: free
     healthCheckPath: /health
     envVars:
