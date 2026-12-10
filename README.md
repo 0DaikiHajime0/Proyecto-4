@@ -24,6 +24,10 @@ Clasificación supervisada de fraude financiero sobre el dataset PaySim, con pip
 | Model Card | `MODEL_CARD.md` |
 | Evidencias de monitoreo (Grafana, Prometheus, Evidently, MLflow) | `monitoring/evidence/` |
 | Reportes de drift y métricas | `reports/` (`production_metrics.json`, `data_drift_report.json`, `evidently/`) |
+| Notebook de exploración (EDA) | `notebooks/01_eda_paysim.ipynb` |
+| Data Lake / versionado de datos (DVC) | `data/raw/*.dvc` + remoto `datalake/` (sección *Data Lake*) |
+| Alertas (Prometheus / Alertmanager) | `monitoring/prometheus/alerts.yml` · `http://localhost:9093` |
+| Licencia | `LICENSE` (MIT) |
 | Reproducir localmente | sección *Puesta en marcha* (`docker compose up --build -d`) |
 
 > Atajo: `POST /predict` con el ejemplo de la sección **b** devuelve `label: "FRAUDE"`.
@@ -206,6 +210,33 @@ docker run --rm -p 8000:8000 daikihajime/paysim-fraud-api:1.0.0
 2. **Prometheus** — consultas `prediction_requests_total{instance="host.docker.internal:8000",job="fastapi"}` y `prediction_drift_total{instance="host.docker.internal:8000",job="fastapi"}` en `http://localhost:9090`. Config: `monitoring/prometheus/prometheus.yml` (scrape cada 5 s). Evidencia: `monitoring/evidence/prometheus-query.png`.
 3. **Evidently AI** — `http://localhost:8080` muestra *Report: Data drifts* con selector de proyecto (`paysim-fraud`) y periodos (`401-500`, `501-600`, `601-743`). HTMLs generados en `reports/evidently/`, con histogramas Reference vs. Current, test de Wasserstein y scores por feature. El reporte agregado está en `reports/evidently_data_drift.html`. Evidencia: `monitoring/evidence/evidently-data-drift.png`.
 4. **MLflow/DagsHub** — run productivo con métricas, artefactos y modelo registrado. Evidencia: `monitoring/evidence/mlflow-run.png`.
+
+### Alertas (Prometheus + Alertmanager)
+
+- Reglas en `monitoring/prometheus/alerts.yml`: `ApiDown`, `EvidentlyDown`, `HighDriftRate`, `HighFraudRate`, `HighPredictionLatencyP95`.
+- Prometheus evalúa las reglas cada 5 s y las envía a Alertmanager (`http://localhost:9093`).
+- Config en `monitoring/alertmanager/alertmanager.yml` (receptor `default`; para enviar a email/Slack/Webhook solo se cambia el receiver).
+
+### Data Lake y versionado de datos (DVC)
+
+- El dataset crudo se versiona con DVC: `data/raw/PS_20174392719_1491204439457_log.csv.dvc` (solo el puntero va a Git; el CSV de ~493 MB no).
+- Remoto por defecto `storage` → `./datalake/` (almacenamiento local, ignorado por Git). Comandos: `dvc pull`, `dvc push`, `dvc data status`.
+- Para usar un Data Lake S3/MinIO, se reconfigura el remoto:
+
+```bash
+dvc remote add -d s3 s3://paysim/dvc
+dvc remote modify s3 endpointurl http://localhost:9000   # MinIO u otro S3-compatible
+dvc remote modify s3 access_key_id <ACCESS_KEY>
+dvc remote modify s3 secret_access_key <SECRET_KEY>
+dvc push
+```
+
+> Nota: MinIO retiró sus imágenes de Docker Hub; el remoto DVC funciona con cualquier servicio S3-compatible (MinIO, Ceph, S3, etc.).
+
+### Notebook EDA
+
+- `notebooks/01_eda_paysim.ipynb`: desbalance de clases, tasa de fraude por tipo, distribución de importes y prevalencia por bloques de `step`.
+- Usa `PAYSIM_DATA_PATH` para el CSV; si no está disponible, recurre a los reportes en `reports/`. Instalar extras: `pip install -e ".[dev]"`.
 
 **Despliegue en OnRender — API en vivo:** [`https://paysim-fraud-api-wzgo.onrender.com/docs#/`](https://paysim-fraud-api-wzgo.onrender.com/docs#/)
 

@@ -1,0 +1,7 @@
+route:
+  receiver: default
+  group_by: [alertname]
+  repeat_interval: 1h
+
+receivers:
+  - name: default

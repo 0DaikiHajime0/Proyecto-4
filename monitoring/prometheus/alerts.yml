@@ -1,0 +1,47 @@
+groups:
+  - name: paysim-fraud-alerts
+    rules:
+      - alert: ApiDown
+        expr: up{job="fastapi"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "API FastAPI caída"
+          description: "El target fastapi lleva más de 30 s sin responder."
+
+      - alert: EvidentlyDown
+        expr: up{job="evidently"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Servidor Evidently caído"
+          description: "El target evidently lleva más de 1 min sin responder."
+
+      - alert: HighDriftRate
+        expr: increase(prediction_drift_total[5m]) > 10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alto número de peticiones con drift"
+          description: "Más de 10 peticiones con drift detectado en los últimos 5 min."
+
+      - alert: HighFraudRate
+        expr: increase(prediction_fraud_total[5m]) > 20
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alta tasa de predicciones de fraude"
+          description: "Más de 20 transacciones marcadas como fraude en los últimos 5 min."
+
+      - alert: HighPredictionLatencyP95
+        expr: histogram_quantile(0.95, sum(rate(prediction_latency_seconds_bucket[5m])) by (le)) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latencia p95 de predicción alta"
+          description: "El percentil 95 de latencia de /predict supera 0.5 s."

@@ -57,3 +57,9 @@ mlartifacts/
 *.log
 .DS_Store
 Thumbs.db
+
+# DVC local remote storage
+datalake/
+
+# Jupyter
+.ipynb_checkpoints/
