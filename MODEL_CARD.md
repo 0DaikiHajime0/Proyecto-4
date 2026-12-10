@@ -13,7 +13,7 @@
 | Estado | Evaluación temporal reproducida; run y modelo registrados en MLflow/DagsHub |
 | Revisión de datos | MD5 DVC `e92a5f7447f43712f1dca473d0b0fa85` |
 | Entorno de ejecución | Python 3.11.9, scikit-learn 1.5.2, Optuna 3.6.1 |
-| Run MLflow | `9a605f13655c499d86fd1f9410167855` (registro `paysim-fraud-detector`, v1) |
+| Run MLflow | `fb5c9ac73f0341e4a5fa7d43d9708072` (registro `paysim-fraud-detector`, v1) |
 
 ## Uso previsto
 

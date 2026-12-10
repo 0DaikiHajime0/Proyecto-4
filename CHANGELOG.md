@@ -25,7 +25,7 @@
 
 ### Publicación remota
 
-- Run del mejor modelo en [MLflow/DagsHub Proyecto 4](https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow/#/experiments/0/runs/fb5c9ac73f0341e4a5fa7d43d9708072) con parámetros, métricas, artefactos y modelo registrado (`paysim-fraud-detector`, versión 1).
+- Experimentos en [MLflow/DagsHub Proyecto 4](https://dagshub.com/0DaikiHajime0/Proyecto-4/experiments); [run del mejor modelo](https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow/#/experiments/0/runs/fb5c9ac73f0341e4a5fa7d43d9708072) con parámetros, métricas, artefactos y modelo registrado (`paysim-fraud-detector`, versión 1).
 - Imagen de la API publicada en [DockerHub](https://hub.docker.com/r/daikihajime/paysim-fraud-api): `daikihajime/paysim-fraud-api:1.0.0` y `:latest`.
 - Imagen del servidor Evidently publicada: `daikihajime/paysim-evidently:1.0.0`.
 - Evidencias visuales en `monitoring/evidence/`: Grafana, Prometheus, Evidently y MLflow.

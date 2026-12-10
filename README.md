@@ -7,7 +7,7 @@
 
 Clasificación supervisada de fraude financiero sobre el dataset PaySim, con pipeline temporal reproducible, API FastAPI, registro de experimentos en MLflow/DagsHub y stack completo de observabilidad (Prometheus + Grafana + Evidently AI).
 
-**API en vivo:** https://paysim-fraud-api-wzgo.onrender.com/docs
+**API en vivo:** https://paysim-fraud-api-wzgo.onrender.com/docs#/
 
 ---
 
@@ -16,9 +16,10 @@ Clasificación supervisada de fraude financiero sobre el dataset PaySim, con pip
 | Qué evaluar | Dónde |
 | --- | --- |
 | Problema, features, arquitectura y conclusiones (secciones a–e) | Este `README.md` |
-| API desplegada (probar `/predict` interactivo) | https://paysim-fraud-api-wzgo.onrender.com/docs |
+| API desplegada (probar `/predict` interactivo) | https://paysim-fraud-api-wzgo.onrender.com/docs#/ |
 | Health check del servicio | https://paysim-fraud-api-wzgo.onrender.com/health |
-| Experimento y modelo registrado (MLflow/DagsHub) | https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow/#/experiments/0/runs/fb5c9ac73f0341e4a5fa7d43d9708072 |
+| Experimentos (MLflow/DagsHub) | https://dagshub.com/0DaikiHajime0/Proyecto-4/experiments |
+| Run del mejor modelo (MLflow) | https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow/#/experiments/0/runs/fb5c9ac73f0341e4a5fa7d43d9708072 |
 | Imagen Docker publicada | https://hub.docker.com/r/daikihajime/paysim-fraud-api |
 | Model Card | `MODEL_CARD.md` |
 | Evidencias de monitoreo (Grafana, Prometheus, Evidently, MLflow) | `monitoring/evidence/` |
@@ -197,7 +198,7 @@ docker pull daikihajime/paysim-fraud-api:1.0.0
 docker run --rm -p 8000:8000 daikihajime/paysim-fraud-api:1.0.0
 ```
 
-**Evidencia de experimentación (MLflow):** [Experimentos en DagsHub / Proyecto 4](https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow/#/experiments/0) · [Run del mejor modelo](https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow/#/experiments/0/runs/fb5c9ac73f0341e4a5fa7d43d9708072). En el run se registran hiperparámetros, métricas de validación y producción, `best_model.pkl`, metadatos, predicciones, la tabla de trials de Optuna y el modelo en el registro (`paysim-fraud-detector`, versión 1). El run puede republicarse sin reentrenar con `python scripts/publish_mlflow_run.py`.
+**Evidencia de experimentación (MLflow):** [Experimentos en DagsHub / Proyecto 4](https://dagshub.com/0DaikiHajime0/Proyecto-4/experiments) · [Run del mejor modelo](https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow/#/experiments/0/runs/fb5c9ac73f0341e4a5fa7d43d9708072). En el run se registran hiperparámetros, métricas de validación y producción, `best_model.pkl`, metadatos, predicciones, la tabla de trials de Optuna y el modelo en el registro (`paysim-fraud-detector`, versión 1). El run puede republicarse sin reentrenar con `python scripts/publish_mlflow_run.py`.
 
 **Evidencias visuales y cómo reproducirlas:**
 
@@ -206,12 +207,12 @@ docker run --rm -p 8000:8000 daikihajime/paysim-fraud-api:1.0.0
 3. **Evidently AI** — `http://localhost:8080` muestra *Report: Data drifts* con selector de proyecto (`paysim-fraud`) y periodos (`401-500`, `501-600`, `601-743`). HTMLs generados en `reports/evidently/`, con histogramas Reference vs. Current, test de Wasserstein y scores por feature. El reporte agregado está en `reports/evidently_data_drift.html`. Evidencia: `monitoring/evidence/evidently-data-drift.png`.
 4. **MLflow/DagsHub** — run productivo con métricas, artefactos y modelo registrado. Evidencia: `monitoring/evidence/mlflow-run.png`.
 
-**Despliegue en OnRender — API en vivo:** [`https://paysim-fraud-api-wzgo.onrender.com`](https://paysim-fraud-api-wzgo.onrender.com)
+**Despliegue en OnRender — API en vivo:** [`https://paysim-fraud-api-wzgo.onrender.com/docs#/`](https://paysim-fraud-api-wzgo.onrender.com/docs#/)
 
 | Recurso | URL |
 | --- | --- |
 | Health check | https://paysim-fraud-api-wzgo.onrender.com/health |
-| Documentación interactiva | https://paysim-fraud-api-wzgo.onrender.com/docs |
+| Documentación interactiva | https://paysim-fraud-api-wzgo.onrender.com/docs#/ |
 | Info del modelo | https://paysim-fraud-api-wzgo.onrender.com/model/info |
 
 El servicio se creó como *Web Service* con la imagen pública `docker.io/daikihajime/paysim-fraud-api:1.0.0` (plan Free, health check `/health`, puerto `8000`). El blueprint `render.yaml` del repo permite recrearlo con un clic:

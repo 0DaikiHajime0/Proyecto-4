@@ -10,7 +10,8 @@ Esta carpeta contiene la configuración y los scripts para demostrar el monitore
 | Prometheus | http://localhost:9090 | — |
 | Grafana | http://localhost:3000 | `admin` / `admin` |
 | Evidently AI | http://localhost:8080 | — |
-| MLflow/DagsHub | https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow | token de DagsHub |
+| MLflow/DagsHub (experimentos) | https://dagshub.com/0DaikiHajime0/Proyecto-4/experiments | — |
+| MLflow (UI de runs) | https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow | token de DagsHub |
 
 Prometheus recolecta métricas de la API (`job="fastapi"`), del servidor Evidently (`job="evidently"`, endpoint `/metrics`) y de sí mismo.
 
