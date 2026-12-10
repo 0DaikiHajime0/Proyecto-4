@@ -11,9 +11,3 @@ services:
         value: 1
       - key: DRIFT_Z_THRESHOLD
         value: 4.0
-      - key: MLFLOW_TRACKING_URI
-        sync: false
-      - key: MLFLOW_TRACKING_USERNAME
-        sync: false
-      - key: MLFLOW_TRACKING_PASSWORD
-        sync: false

@@ -1,5 +1,9 @@
 # Detección de fraude PaySim — Proyecto Final Curso IV (MLE)
 
+[![CI/CD](https://github.com/0DaikiHajime0/Proyecto-4/actions/workflows/ci.yml/badge.svg)](https://github.com/0DaikiHajime0/Proyecto-4/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/0DaikiHajime0/Proyecto-4)](https://github.com/0DaikiHajime0/Proyecto-4/releases/tag/v1.0.0)
+[![DockerHub](https://img.shields.io/docker/v/daikihajime/paysim-fraud-api?label=DockerHub)](https://hub.docker.com/r/daikihajime/paysim-fraud-api)
+
 Clasificación supervisada de fraude financiero sobre el dataset PaySim, con pipeline temporal reproducible, API FastAPI, registro de experimentos en MLflow/DagsHub y stack completo de observabilidad (Prometheus + Grafana + Evidently AI).
 
 ---

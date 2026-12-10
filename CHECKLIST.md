@@ -1,7 +1,7 @@
 # Checklist de estado del Proyecto 4 - PaySim Fraud Detection
 
 > Auditoría del repositorio frente a `Context.md`.
-> Fecha: 2026-12-02 · Rama: `main` · Commit: `7bf1ab0` · Versión declarada: `1.0.0`.
+> Fecha: 2026-12-02 · Rama: `main` · Commit: `2e7f3ce` · Versión declarada: `1.0.0`.
 > Leyenda: `[x]` existe / funciona · `[ ]` falta o no está verificado · `[~]` parcial.
 
 ---
@@ -36,8 +36,8 @@
 - [x] Dependencias instaladas desde `requirements.txt`.
 - [x] Paquete editable `fraud-detection-mle4==1.0.0` instalado.
 - [x] CLI `fraud-detection` operativa (`validate-data`, `prepare-data`, `train`, `evaluate`, `monitor`, `explain`, entre otros).
-- [x] `ruff check src app tests monitoring` → `All checks passed!`.
-- [x] `pytest -q` → `16 passed` en 131,75 s.
+- [x] `ruff check src app tests monitoring` → `All checks passed!` (revalidado 2026-12-02).
+- [x] `pytest -q` → `16 passed` en 145,31 s (revalidado 2026-12-02).
 - [x] Docker Engine `29.8.0` instalado.
 - [x] Docker Compose `v5.5.1` instalado.
 - [~] `make` no está disponible en Windows; el `Makefile` solo funciona con `make` (Git Bash/MSYS/WSL). Usar directamente `docker compose` y la CLI.
@@ -68,9 +68,9 @@ docker compose ps
 - [x] Tag `v1.0.0` creado y publicado.
 - [x] Release `v1.0.0` creada en GitHub.
 - [x] Pull Request de cierre `release/1.0.0` → `main` documentado y fusionado (GitHub Flow).
-- [~] GitHub Actions se ejecutará al publicar la release; revisar el run en la pestaña Actions.
+- [x] GitHub Actions ejecutado en el tag: `quality` y `docker` en success (run `46934241981`).
 - [ ] Secreto `RENDER_DEPLOY_HOOK` pendiente de configurar para el auto-deploy.
-- [ ] Secretos de DockerHub ya usados localmente; verificar que estén cargados en GitHub para el push automático.
+- [x] Secretos `DOCKERHUB_USERNAME` y `DOCKERHUB_TOKEN` cargados en GitHub.
 - [~] La API pública de GitHub devuelve 404 para el repositorio; el acceso por Git funciona, por lo que probablemente es privado.
 
 **Comandos pendientes:**
@@ -221,11 +221,12 @@ docker push 0DaikiHajime0/paysim-fraud-api:1.0.0
 - [x] `docker`: construye la imagen.
 - [x] `docker`: login y push condicionados a tags `v*`.
 - [x] `deploy`: dispara webhook de OnRender en `main`.
-- [~] El tag `v1.0.0` activará el workflow; revisar el run en GitHub Actions.
+- [x] Run `46934241981` en `success` para `quality` y `docker`.
 - [x] Existe tag `v*`, por lo que el push a DockerHub puede ejecutarse.
+- [x] Secretos de DockerHub cargados; el push automático queda habilitado al re-ejecutar el run.
 - [ ] Secreto `RENDER_DEPLOY_HOOK` pendiente de configurar.
 - [~] El job `deploy` solo corre en `main` y depende del webhook de Render.
-- [ ] No hay badges de CI ni enlaces a runs en el README.
+- [x] Badges de CI, release y DockerHub añadidos al README.
 - [x] La imagen fue probada localmente con `docker compose` y `GET /health`.
 - [ ] Falta smoke test automático post-despliegue.
 
@@ -234,6 +235,7 @@ docker push 0DaikiHajime0/paysim-fraud-api:1.0.0
 ## 11. Despliegue e IaC
 
 - [x] `render.yaml` con runtime `image`, healthcheck `/health` y variables.
+- [x] Blueprint simplificado: se retiraron `MLFLOW_*` (no las usa la API en runtime), quedando solo `PYTHONUNBUFFERED` y `DRIFT_Z_THRESHOLD` para un despliegue de un clic.
 - [x] `docker-compose.yml` como IaC local.
 - [x] `Dockerfile` con soporte de `$PORT` para OnRender.
 - [x] Imagen pública disponible para que Render la consuma.
@@ -313,7 +315,7 @@ docker compose up --build -d
 2. [x] Crear y publicar el tag/release `v1.0.0` en GitHub.
 3. [x] Construir las imágenes Docker y levantar el stack completo con `docker compose`.
 4. [x] Publicar la imagen en DockerHub con tag `1.0.0`.
-5. [ ] Configurar `RENDER_DEPLOY_HOOK` en GitHub y verificar secretos de DockerHub.
+5. [x] Configurar secretos `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN` en GitHub; falta `RENDER_DEPLOY_HOOK`.
 6. [x] Corregir la condición de push en el workflow de GitHub Actions.
 7. [ ] Desplegar la API en OnRender y añadir la URL al README.
 8. [x] Generar y guardar las 4 capturas de evidencia (Grafana, Prometheus, Evidently, MLflow).
@@ -327,3 +329,22 @@ docker compose up --build -d
 ## 16. Veredicto
 
 El proyecto está **implementado, probado, versionado, publicado en DockerHub y con evidencias de monitoreo**. El único pendiente obligatorio es **crear el servicio en OnRender y registrar su URL**; el blueprint y la imagen ya están listos. Data Lake y notebooks quedan como mejoras opcionales.
+
+---
+
+## 17. Enlaces de publicación y verificación
+
+| Recurso | URL |
+| --- | --- |
+| Repositorio GitHub | https://github.com/0DaikiHajime0/Proyecto-4 |
+| Pull Request de cierre | https://github.com/0DaikiHajime0/Proyecto-4/pull/1 |
+| Release `v1.0.0` | https://github.com/0DaikiHajime0/Proyecto-4/releases/tag/v1.0.0 |
+| CI/CD `main` | https://github.com/0DaikiHajime0/Proyecto-4/actions/runs/46934982583 |
+| DockerHub API | https://hub.docker.com/r/daikihajime/paysim-fraud-api |
+| DockerHub Evidently | https://hub.docker.com/r/daikihajime/paysim-evidently |
+| MLflow/DagsHub Proyecto 4 | https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow/#/experiments/0/runs/fb5c9ac73f0341e4a5fa7d43d9708072 |
+| API local | http://localhost:8000/docs |
+| Grafana local | http://localhost:3000 (`admin`/`admin`) |
+| Prometheus local | http://localhost:9090 |
+| Evidently local | http://localhost:8080 |
+| OnRender | Pendiente de crear el servicio con el blueprint |
