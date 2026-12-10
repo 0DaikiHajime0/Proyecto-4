@@ -17,14 +17,14 @@
 | Tag/release `1.0.0` en GitHub | `[x]` | Tag `v1.0.0` y release creados. |
 | Imagen Docker construida y publicada | `[x]` | `daikihajime/paysim-fraud-api:1.0.0` y `:latest` en DockerHub. |
 | Contenedores levantados | `[x]` | API, Evidently, Prometheus y Grafana corriendo con `docker compose`. |
-| Despliegue en OnRender | `[~]` | `render.yaml` usa la imagen publicada; falta crear el servicio en la cuenta Render. |
+| Despliegue en OnRender | `[x]` | Live en https://paysim-fraud-api-wzgo.onrender.com (`/health` OK). |
 | MLflow/DagsHub del Proyecto 4 | `[x]` | Run `fb5c9ac73f0341e4a5fa7d43d9708072` y modelo registrado v1 en `Proyecto-4.mlflow`. |
 | Dataset crudo PaySim en el repo | `[x]` | CSV en `data/raw/` (ignorado por Git) y `.env` apuntando al Proyecto 4. |
 | Data Lake / almacenamiento de objetos | `[ ]` | No implementado (S3/MinIO/GCS ni DVC remoto). Opcional según `Context.md`. |
 | Notebooks / Jupyter | `[ ]` | No hay archivos `.ipynb`. Opcional. |
 | Evidencias visuales de monitoreo | `[x]` | Capturas en `monitoring/evidence/` (Grafana, Prometheus, Evidently, MLflow). |
 
-**Pendiente principal:** crear el servicio real en OnRender y registrar su URL. Data Lake y notebooks son opcionales y no bloquean la entrega.
+**Estado:** todos los requisitos obligatorios de `Context.md` están cubiertos, incluido el despliegue público en OnRender (`https://paysim-fraud-api-wzgo.onrender.com`). Data Lake y notebooks son opcionales y no bloquean la entrega.
 
 ---
 
@@ -168,8 +168,8 @@ gh release create v1.0.0 --title "1.0.0" --notes "PaySim + FastAPI + observabili
 - [x] Pruebas del contrato HTTP (`tests/test_api.py`, 4 tests).
 - [x] Métricas: `prediction_requests_total`, `prediction_fraud_total`, `prediction_drift_total`, `prediction_latency_seconds`, `process_cpu_seconds_total`.
 - [x] La API está corriendo localmente en `http://localhost:8000` dentro de Docker.
-- [ ] No hay URL pública de la API (OnRender) todavía.
-- [~] `/health` y `/predict` validados localmente; falta smoke test en producción.
+- [x] URL pública de la API: https://paysim-fraud-api-wzgo.onrender.com
+- [x] Smoke test en producción: `GET /health` → `status=ok`, `/docs` → 200, `/model/info` OK y `POST /predict` → `FRAUDE` (0.8388).
 
 ---
 
@@ -239,13 +239,13 @@ docker push daikihajime/paysim-fraud-api:1.0.0
 - [x] `docker-compose.yml` como IaC local.
 - [x] `Dockerfile` con soporte de `$PORT` para OnRender.
 - [x] Imagen pública disponible para que Render la consuma.
-- [ ] No hay URL de OnRender todavía; el blueprint está listo para crearse.
-- [ ] No hay evidencia de que el servicio esté desplegado.
-- [ ] No se desplegó el stack de monitoreo (Prometheus/Grafana/Evidently) fuera de local.
-- [ ] No hay DNS, dominio ni configuración de producción documentada.
+- [x] Servicio desplegado en OnRender: https://paysim-fraud-api-wzgo.onrender.com
+- [x] Evidencia de despliegue: `/health` 200, `/docs` 200 y `/model/info` con métricas del modelo.
+- [~] El stack de monitoreo (Prometheus/Grafana/Evidently) corre en local vía `docker compose`; no se desplegó en la nube.
+- [~] URL de Render (`*.onrender.com`) documentada; sin dominio propio ni DNS.
 - [ ] No hay backups ni persistencia de artefactos en la nube.
 
-> El `Context.md` pide "links de despliegue en OnRender u otro servicio" para el correo/WhatsApp; falta crear el servicio y pegar la URL.
+> El `Context.md` pide "links de despliegue en OnRender u otro servicio" para el correo/WhatsApp; la URL ya está disponible y documentada en el README.
 
 ---
 
@@ -317,7 +317,7 @@ docker compose up --build -d
 4. [x] Publicar la imagen en DockerHub con tag `1.0.0`.
 5. [x] Configurar secretos `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN` en GitHub; falta `RENDER_DEPLOY_HOOK`.
 6. [x] Corregir la condición de push en el workflow de GitHub Actions.
-7. [ ] Desplegar la API en OnRender y añadir la URL al README.
+7. [x] Desplegar la API en OnRender y añadir la URL al README (https://paysim-fraud-api-wzgo.onrender.com).
 8. [x] Generar y guardar las 4 capturas de evidencia (Grafana, Prometheus, Evidently, MLflow).
 9. [x] Corregir el scrape de Prometheus hacia `evidently:8080/metrics`.
 10. [x] Copiar el dataset PaySim a `data/raw` y corregir `.env`.
@@ -328,7 +328,7 @@ docker compose up --build -d
 
 ## 16. Veredicto
 
-El proyecto está **implementado, probado, versionado, publicado en DockerHub y con evidencias de monitoreo**. El único pendiente obligatorio es **crear el servicio en OnRender y registrar su URL**; el blueprint y la imagen ya están listos. Data Lake y notebooks quedan como mejoras opcionales.
+El proyecto está **implementado, probado, versionado, publicado en DockerHub, desplegado en OnRender y con evidencias de monitoreo**. Todos los requisitos obligatorios de `Context.md` quedan cubiertos. Data Lake y notebooks quedan como mejoras opcionales.
 
 ---
 
@@ -347,4 +347,4 @@ El proyecto está **implementado, probado, versionado, publicado en DockerHub y 
 | Grafana local | http://localhost:3000 (`admin`/`admin`) |
 | Prometheus local | http://localhost:9090 |
 | Evidently local | http://localhost:8080 |
-| OnRender | Pendiente de crear el servicio con el blueprint |
+| OnRender (API en vivo) | https://paysim-fraud-api-wzgo.onrender.com/docs |

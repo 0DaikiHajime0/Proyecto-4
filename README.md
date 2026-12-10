@@ -3,8 +3,11 @@
 [![CI/CD](https://github.com/0DaikiHajime0/Proyecto-4/actions/workflows/ci.yml/badge.svg)](https://github.com/0DaikiHajime0/Proyecto-4/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/0DaikiHajime0/Proyecto-4)](https://github.com/0DaikiHajime0/Proyecto-4/releases/tag/v1.0.0)
 [![DockerHub](https://img.shields.io/docker/v/daikihajime/paysim-fraud-api?label=DockerHub)](https://hub.docker.com/r/daikihajime/paysim-fraud-api)
+[![API en vivo](https://img.shields.io/badge/API%20en%20vivo-OnRender-brightgreen)](https://paysim-fraud-api-wzgo.onrender.com/health)
 
 Clasificación supervisada de fraude financiero sobre el dataset PaySim, con pipeline temporal reproducible, API FastAPI, registro de experimentos en MLflow/DagsHub y stack completo de observabilidad (Prometheus + Grafana + Evidently AI).
+
+**API en vivo:** https://paysim-fraud-api-wzgo.onrender.com/docs
 
 ---
 
@@ -185,11 +188,19 @@ docker run --rm -p 8000:8000 daikihajime/paysim-fraud-api:1.0.0
 3. **Evidently AI** — `http://localhost:8080` muestra *Report: Data drifts* con selector de proyecto (`paysim-fraud`) y periodos (`401-500`, `501-600`, `601-743`). HTMLs generados en `reports/evidently/`, con histogramas Reference vs. Current, test de Wasserstein y scores por feature. El reporte agregado está en `reports/evidently_data_drift.html`. Evidencia: `monitoring/evidence/evidently-data-drift.png`.
 4. **MLflow/DagsHub** — run productivo con métricas, artefactos y modelo registrado. Evidencia: `monitoring/evidence/mlflow-run.png`.
 
-**Despliegue en OnRender:** el blueprint `render.yaml` usa la imagen pública de DockerHub y expone `GET /health`. Para crear el servicio, abre el botón de despliegue:
+**Despliegue en OnRender — API en vivo:** [`https://paysim-fraud-api-wzgo.onrender.com`](https://paysim-fraud-api-wzgo.onrender.com)
+
+| Recurso | URL |
+| --- | --- |
+| Health check | https://paysim-fraud-api-wzgo.onrender.com/health |
+| Documentación interactiva | https://paysim-fraud-api-wzgo.onrender.com/docs |
+| Info del modelo | https://paysim-fraud-api-wzgo.onrender.com/model/info |
+
+El servicio se creó como *Web Service* con la imagen pública `docker.io/daikihajime/paysim-fraud-api:1.0.0` (plan Free, health check `/health`, puerto `8000`). El blueprint `render.yaml` del repo permite recrearlo con un clic:
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/0DaikiHajime0/Proyecto-4)
 
-También puede desplegarse desde el dashboard de OnRender creando un *Web Service* con la imagen `docker.io/daikihajime/paysim-fraud-api:1.0.0` y puerto autodetectado (`$PORT`).
+> En el plan Free la instancia se suspende por inactividad; la primera petición tras un periodo sin tráfico puede tardar ~50 s en responder.
 
 **Puesta en marcha:**
 
