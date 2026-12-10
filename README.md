@@ -11,6 +11,24 @@ Clasificación supervisada de fraude financiero sobre el dataset PaySim, con pip
 
 ---
 
+## Guía rápida para el docente (recursos de evaluación)
+
+| Qué evaluar | Dónde |
+| --- | --- |
+| Problema, features, arquitectura y conclusiones (secciones a–e) | Este `README.md` |
+| API desplegada (probar `/predict` interactivo) | https://paysim-fraud-api-wzgo.onrender.com/docs |
+| Health check del servicio | https://paysim-fraud-api-wzgo.onrender.com/health |
+| Experimento y modelo registrado (MLflow/DagsHub) | https://dagshub.com/0DaikiHajime0/Proyecto-4.mlflow/#/experiments/0/runs/fb5c9ac73f0341e4a5fa7d43d9708072 |
+| Imagen Docker publicada | https://hub.docker.com/r/daikihajime/paysim-fraud-api |
+| Model Card | `MODEL_CARD.md` |
+| Evidencias de monitoreo (Grafana, Prometheus, Evidently, MLflow) | `monitoring/evidence/` |
+| Reportes de drift y métricas | `reports/` (`production_metrics.json`, `data_drift_report.json`, `evidently/`) |
+| Reproducir localmente | sección *Puesta en marcha* (`docker compose up --build -d`) |
+
+> Atajo: `POST /predict` con el ejemplo de la sección **b** devuelve `label: "FRAUDE"`.
+
+---
+
 ## a. Problema de ML y diagrama de flujo del proyecto
 
 **Problema:** predecir si una transacción financiera es fraudulenta (`isFraud = 1`) a partir de su importe, tipo de operación y saldos de origen/destino. Es un problema **supervisado de clasificación binaria** con clases fuertemente desbalanceadas (prevalencia global de fraude: 0,129 %).
