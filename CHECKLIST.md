@@ -208,8 +208,8 @@ docker compose logs --tail=100 api
 **Cómo publicar manualmente:**
 
 ```powershell
-docker build -t 0DaikiHajime0/paysim-fraud-api:1.0.0 .
-docker push 0DaikiHajime0/paysim-fraud-api:1.0.0
+docker build -t daikihajime/paysim-fraud-api:1.0.0 .
+docker push daikihajime/paysim-fraud-api:1.0.0
 ```
 
 ---
